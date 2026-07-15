@@ -21,6 +21,8 @@ audio never leaves your computer. The UI is available in **English and Polish**
 - **Audio player + editor side by side** — rewind, forward, variable speed
   (0.5×–1.5×), auto-rewind on resume, all keyboard-driven so your hands stay on the
   text.
+- **Volume boost** — amplify quiet recordings up to 400% (above normal), with a
+  built-in limiter to avoid harsh clipping.
 - **Automatic timestamps** — press `Enter` to start a new line stamped with the
   current audio time `[HH:MM:SS]`.
 - **Speaker labels** — one-click, configurable buttons that begin a new utterance as
@@ -99,6 +101,8 @@ wg języka systemu, przełączany w każdej chwili), z **trybem nocnym / dzienny
 
 - **Odtwarzacz i edytor obok siebie** — cofanie, przewijanie, regulacja tempa
   (0.5×–1.5×), auto-cofanie po pauzie, sterowanie klawiaturą.
+- **Wzmocnienie głośności** — podgłośnienie cichych nagrań do 400% (powyżej normy),
+  z limiterem zapobiegającym zniekształceniom.
 - **Automatyczne znaczniki czasu** — `Enter` zaczyna nową linię ze znacznikiem
   `[GG:MM:SS]`.
 - **Etykiety mówców** — konfigurowalne przyciski (`Alt`+`1..9`).

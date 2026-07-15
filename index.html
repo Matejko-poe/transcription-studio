@@ -111,6 +111,12 @@
         <label class="small"><span data-i18n="rewindLabel">Rewind</span> <input type="number" id="rewSec" value="5" min="1" max="60"> s</label>
         <label class="small"><span data-i18n="autoRewindLabel">Auto-rewind on pause</span> <input type="number" id="backSec" value="2" min="0" max="10"> s</label>
       </div>
+
+      <div class="row" style="flex-wrap:nowrap">
+        <span class="small" data-i18n="volumeLabel">Volume</span>
+        <input type="range" id="vol" min="0" max="400" value="100" step="5" style="flex:1;min-width:110px">
+        <span id="volVal" class="speed" style="min-width:48px;text-align:right">100%</span>
+      </div>
     </div>
 
     <div class="card">
@@ -205,7 +211,8 @@
       confirmImport:"The editor already contains text.\n\nOK = REPLACE the current content with the import.\nCancel = APPEND the import at the end.",
       confirmClear:"Really clear the whole transcript? This cannot be undone.",
       docSource:"Source file:", docGenerated:"Generated:", exportBase:"Transcript - ",
-      defaultSpeakers:["Speaker 1","Speaker 2","Speaker 3"]
+      volumeLabel:"Volume",
+      defaultSpeakers:["Judge","Witness","Defendant","Defence counsel","Prosecutor"]
     },
     pl: {
       title:"Transkrypcja", appName:"📝 Transcription Studio",
@@ -235,6 +242,7 @@
       confirmImport:"Edytor zawiera już tekst.\n\nOK = ZASTĄP obecną treść importem.\nAnuluj = DOPISZ import na końcu.",
       confirmClear:"Na pewno wyczyścić całą transkrypcję? Tej operacji nie można cofnąć.",
       docSource:"Plik źródłowy:", docGenerated:"Wygenerowano:", exportBase:"Transkrypcja - ",
+      volumeLabel:"Głośność",
       defaultSpeakers:["Sędzia","Świadek","Oskarżony","Obrońca","Prokurator"]
     }
   };
@@ -260,6 +268,7 @@
     document.querySelectorAll("[data-i18n-title]").forEach(el=>{ el.title=t(el.getAttribute("data-i18n-title")); });
     editor.setAttribute("placeholder", t("editorPh"));
     updateFileLabel();
+    if(typeof speakersAreDefault!=="undefined" && speakersAreDefault) speakers=I18N[LANG].defaultSpeakers.slice();
     renderSpeakers();
     renderShortcuts();
     updateFooterHints();
@@ -355,6 +364,36 @@
   $("#fasterBtn").addEventListener("click",()=>setSpeed(settings.speed+0.1));
   setSpeed(settings.speed);
 
+  /* ---------- volume with boost above 100% (Web Audio gain + limiter) ---------- */
+  const volSlider=$("#vol"), volVal=$("#volVal");
+  let audioCtx=null, gainNode=null;
+  let currentGain = settings.gain!=null ? settings.gain : 1.0;
+  function ensureAudioGraph(){
+    if(audioCtx) return;
+    try{
+      audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      const src = audioCtx.createMediaElementSource(audio);
+      gainNode = audioCtx.createGain();
+      gainNode.gain.value = currentGain;
+      // limiter: prevents harsh clipping when boosting above 100%
+      const lim = audioCtx.createDynamicsCompressor();
+      lim.threshold.value=-6; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=0.003; lim.release.value=0.25;
+      src.connect(gainNode); gainNode.connect(lim); lim.connect(audioCtx.destination);
+    }catch(err){ audioCtx=null; /* Web Audio unavailable — native volume only */ }
+  }
+  function setGain(pct){
+    currentGain = Math.max(0,pct)/100;
+    volVal.textContent = pct+"%";
+    ensureAudioGraph();
+    if(gainNode) gainNode.gain.value=currentGain;
+    else audio.volume=Math.min(1,currentGain);   // fallback: no boost above 100%
+    settings.gain=currentGain; saveSettings();
+  }
+  volSlider.value=Math.round(currentGain*100);
+  volVal.textContent=Math.round(currentGain*100)+"%";
+  volSlider.addEventListener("input",()=>setGain(+volSlider.value));
+  audio.addEventListener("play",()=>{ ensureAudioGraph(); if(audioCtx && audioCtx.state==="suspended") audioCtx.resume(); });
+
   /* ---------- seek bar + time ---------- */
   const seek=$("#seek"), timeEl=$("#time");
   let seeking=false;
@@ -449,8 +488,13 @@
   highlightChk.addEventListener("change",()=>{ lastRange=""; updateHighlight(); });
 
   /* ---------- speakers ---------- */
+  // Default speaker lists follow the UI language; a custom list is kept as-is.
+  const KNOWN_DEFAULTS=[I18N.pl.defaultSpeakers, I18N.en.defaultSpeakers,
+    ["Speaker 1","Speaker 2","Speaker 3"]];
+  function isDefaultList(list){ return KNOWN_DEFAULTS.some(d=>d.length===list.length && d.every((x,i)=>x===list[i])); }
   let speakers=JSON.parse(localStorage.getItem(LS.speakers)||"null");
-  if(!speakers) speakers=I18N[LANG].defaultSpeakers.slice();
+  let speakersAreDefault = !speakers || isDefaultList(speakers);
+  if(speakersAreDefault) speakers=I18N[LANG].defaultSpeakers.slice();
   function renderSpeakers(){
     const box=$("#speakers"); box.innerHTML="";
     speakers.forEach((name,i)=>{
@@ -464,14 +508,15 @@
   }
   $("#addSpeaker").addEventListener("click",()=>{
     const v=$("#newSpeaker").value.trim();
-    if(v){ speakers.push(v); $("#newSpeaker").value=""; renderSpeakers(); }
+    if(v){ speakers.push(v); speakersAreDefault=false; $("#newSpeaker").value=""; renderSpeakers(); }
   });
   $("#newSpeaker").addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault();$("#addSpeaker").click();} });
   $("#editSpeakers").addEventListener("click",()=>{
     const v=prompt(t("promptSpeakers"),speakers.join(", "));
     if(v!==null){
       speakers=v.split(",").map(s=>s.trim()).filter(Boolean);
-      if(!speakers.length) speakers=I18N[LANG].defaultSpeakers.slice();
+      if(!speakers.length){ speakers=I18N[LANG].defaultSpeakers.slice(); speakersAreDefault=true; }
+      else speakersAreDefault=false;
       renderSpeakers();
     }
   });
