@@ -1,9 +1,0 @@
-# Optional keyword / name list to improve recognition accuracy (entity biasing).
-# Copy this file to "slowa_kluczowe.txt" and add your own entries.
-# One phrase per line. Lines starting with # are ignored.
-# Useful for: first/last names, street names, legal terms, company names.
-# Works only with the mai-transcribe-1.5 model (Azure).
-#
-# Example:
-# John Smith
-# Baker Street

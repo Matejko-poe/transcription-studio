@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,43 +7,54 @@
 <style>
   :root{
     --bg:#f4f5f7; --panel:#ffffff; --border:#d8dce3; --accent:#2563eb;
-    --accent-d:#1d4ed8; --text:#1f2430; --muted:#6b7280; --ts:#b45309; --ok:#059669;
+    --accent-d:#1d4ed8; --text:#1f2430; --muted:#6b7280; --ok:#059669;
+    --spk-bg:#eef2ff; --spk-border:#c7d2fe; --spk-text:#3730a3;
+    --kbd-bg:#eceef2; --input-bg:#ffffff; --hover:#f0f2f6;
+  }
+  :root[data-theme="dark"]{
+    --bg:#15181e; --panel:#1e222a; --border:#333a45; --accent:#3b82f6;
+    --accent-d:#2563eb; --text:#e6e8eb; --muted:#9aa3af; --ok:#34d399;
+    --spk-bg:#26314a; --spk-border:#374b7a; --spk-text:#c7d6ff;
+    --kbd-bg:#2a2f39; --input-bg:#2a2f39; --hover:#333a45;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:var(--bg)}
-  header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border)}
+  header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border)}
   header h1{font-size:16px;margin:0;font-weight:600;white-space:nowrap}
   header .file{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   header .spacer{flex:1}
   .status{font-size:12px;color:var(--ok)}
-  #langSel{border:1px solid var(--border);border-radius:6px;padding:4px 6px;font-size:12px;background:#fff;color:var(--text)}
+  #langSel,#themeBtn{border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:12px;background:var(--input-bg);color:var(--text);cursor:pointer}
+  #themeBtn{min-width:34px}
   main{display:flex;gap:14px;padding:14px;height:calc(100vh - 53px - 46px);}
   .left{width:360px;min-width:300px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
   .right{flex:1;display:flex;flex-direction:column}
   .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px}
   .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 10px}
-  /* Player */
   #time{font-variant-numeric:tabular-nums;font-size:20px;font-weight:600;text-align:center;margin-bottom:8px}
   #time small{color:var(--muted);font-size:13px;font-weight:400}
   input[type=range]{width:100%}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-  button{cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:500}
-  button:hover{background:#f0f2f6}
+  button{cursor:pointer;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:500}
+  button:hover{background:var(--hover)}
   button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   button.primary:hover{background:var(--accent-d)}
   .btn-round{min-width:44px}
   .speed{font-variant-numeric:tabular-nums;font-weight:600;min-width:44px;text-align:center}
   label.small{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  input[type=number],input[type=text]{background:var(--input-bg);color:var(--text)}
   input[type=number]{width:56px;padding:4px 6px;border:1px solid var(--border);border-radius:6px}
-  /* Speakers */
   .speakers{display:flex;flex-wrap:wrap;gap:8px}
-  .speakers button{background:#eef2ff;border-color:#c7d2fe;color:#3730a3}
-  .speakers button:hover{background:#e0e7ff}
-  /* Editor */
+  .speakers button{background:var(--spk-bg);border-color:var(--spk-border);color:var(--spk-text)}
+  .speakers button:hover{filter:brightness(.97)}
+  /* shortcuts settings */
+  .sc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0;font-size:13px}
+  .sc-key{min-width:96px;font-family:"Consolas",monospace;font-size:12px;text-align:center}
+  .sc-key.capturing{background:var(--accent);color:#fff;border-color:var(--accent)}
+  /* editor */
   .editor-controls{display:flex;align-items:center;gap:14px;margin-bottom:8px;font-size:12px;color:var(--muted)}
   .editor-controls label{display:flex;align-items:center;gap:6px;cursor:pointer}
   #editorWrap{position:relative;flex:1;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--panel)}
-  /* identical box model for textarea + measuring layer — they must overlap exactly */
   #editor,#measure{margin:0;width:100%;height:100%;box-sizing:border-box;padding:16px;border:0;
     font-family:"Consolas","Courier New",monospace;font-size:15px;line-height:1.7;letter-spacing:0;
     white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
@@ -51,13 +62,13 @@
   #editor:focus{outline:2px solid var(--accent);outline-offset:-2px;border-radius:10px}
   #measure{position:absolute;inset:0;visibility:hidden;overflow:hidden;color:transparent;pointer-events:none}
   #activeBand{position:absolute;left:0;right:0;display:none;z-index:1;pointer-events:none;
-    background:rgba(37,99,235,.13);border-left:4px solid var(--accent)}
+    background:rgba(59,130,246,.16);border-left:4px solid var(--accent)}
   footer{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--panel);border-top:1px solid var(--border);font-size:12px;color:var(--muted);flex-wrap:wrap}
-  footer kbd{background:#eceef2;border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:1px 6px;font-family:inherit;font-size:11px;color:var(--text)}
+  footer kbd{background:var(--kbd-bg);border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:1px 6px;font-family:inherit;font-size:11px;color:var(--text)}
   footer .spacer{flex:1}
   .hint{font-size:12px;color:var(--muted);margin-top:8px}
-  .danger{color:#b91c1c;border-color:#fecaca}
-  .danger:hover{background:#fef2f2}
+  .danger{color:#dc2626;border-color:#f3b4b4}
+  .danger:hover{background:rgba(220,38,38,.08)}
 </style>
 </head>
 <body>
@@ -66,6 +77,7 @@
   <span class="file" id="fileName"></span>
   <div class="spacer"></div>
   <span class="status" id="saveStatus"></span>
+  <button id="themeBtn" data-i18n-title="ttTheme">🌙</button>
   <select id="langSel" title="Language / Język">
     <option value="en">English</option>
     <option value="pl">Polski</option>
@@ -76,8 +88,8 @@
   <div class="left">
     <div class="card">
       <h2 data-i18n="player">Player</h2>
-      <button class="primary" id="loadBtn" style="width:100%" data-i18n="loadAudio">📂 Load audio (.m4a)</button>
-      <input type="file" id="fileInput" accept="audio/*,.m4a,.mp3,.wav,.ogg,.aac" hidden>
+      <button class="primary" id="loadBtn" style="width:100%" data-i18n="loadAudio">📂 Load audio</button>
+      <input type="file" id="fileInput" accept="audio/*,video/*,.m4a,.m4b,.mp3,.wav,.wave,.ogg,.oga,.opus,.aac,.flac,.wma,.aiff,.aif,.aifc,.amr,.mp4,.webm,.weba,.mka,.3gp,.caf" hidden>
       <audio id="audio"></audio>
 
       <div id="time" style="margin-top:14px">00:00:00 <small>/ 00:00:00</small></div>
@@ -113,14 +125,11 @@
     </div>
 
     <div class="card">
-      <h2 data-i18n="autoHead">Automatic transcription (offline)</h2>
-      <div class="hint" style="margin-top:0" data-i18n-html="autoHint">
-        Create a first draft with speech recognition by running <b>transkrybuj.bat</b>
-        (Whisper engine — runs locally, the recording never leaves your computer). Then
-        import the result here and correct it while listening.
-      </div>
+      <h2 data-i18n="shortcutsHead">Keyboard shortcuts</h2>
+      <div id="shortcutList"></div>
+      <div class="hint" data-i18n="shortcutsHint">Click a key, then press the new combination. Plain letters won't trigger while typing in the editor.</div>
       <div class="row">
-        <button class="primary" id="importBtn2" style="flex:1" data-i18n="importDraft">📥 Import draft (.txt / .json)</button>
+        <button id="resetShortcuts" data-i18n="resetShortcuts">Reset to defaults</button>
       </div>
     </div>
   </div>
@@ -139,11 +148,11 @@
 </main>
 
 <footer>
-  <span data-i18n-html="kbEsc"><kbd>Esc</kbd> play/pause</span>
-  <span data-i18n-html="kbF1"><kbd>F1</kbd> rewind</span>
-  <span data-i18n-html="kbF2"><kbd>F2</kbd> forward</span>
-  <span data-i18n-html="kbF3F4"><kbd>F3</kbd>/<kbd>F4</kbd> speed</span>
-  <span data-i18n-html="kbF8"><kbd>F8</kbd> timestamp</span>
+  <span data-i18n-html="kbEsc"></span>
+  <span data-i18n-html="kbF1"></span>
+  <span data-i18n-html="kbF2"></span>
+  <span data-i18n-html="kbF3F4"></span>
+  <span data-i18n-html="kbF8"></span>
   <span data-i18n-html="kbCtrl"><kbd>Ctrl</kbd>+click = jump to time</span>
   <div class="spacer"></div>
   <button id="importBtn" data-i18n-title="ttImport" data-i18n="import">📥 Import transcript</button>
@@ -161,38 +170,37 @@
   const audio = $("#audio");
   const editor = $("#editor");
   const LS = {
-    text:"transkrypcja.text",
-    speakers:"transkrypcja.speakers",
-    fileName:"transkrypcja.fileName",
-    settings:"transkrypcja.settings",
-    lang:"transkrypcja.lang"
+    text:"transkrypcja.text", speakers:"transkrypcja.speakers",
+    fileName:"transkrypcja.fileName", settings:"transkrypcja.settings",
+    lang:"transkrypcja.lang", theme:"transkrypcja.theme", shortcuts:"transkrypcja.shortcuts"
   };
 
   /* ---------- i18n ---------- */
   const I18N = {
     en: {
       title:"Transcription Studio", appName:"📝 Transcription Studio",
-      player:"Player", loadAudio:"📂 Load audio (.m4a)",
-      ttRewind:"Rewind (F1)", ttPlay:"Play/Pause (Esc)", ttForward:"Forward (F2)",
-      ttSlower:"Slower (F3)", ttFaster:"Faster (F4)",
+      player:"Player", loadAudio:"📂 Load audio",
+      ttRewind:"Rewind", ttPlay:"Play/Pause", ttForward:"Forward",
+      ttSlower:"Slower", ttFaster:"Faster",
       rewindLabel:"Rewind", autoRewindLabel:"Auto-rewind on pause",
       speakersHead:"Speakers — click to start an utterance",
       speakersHint:"Shortcut: <kbd>Alt</kbd>+<kbd>1..9</kbd>. You can edit the list:",
       addSpeakerPh:"Add speaker…", add:"Add", ttEditSpeakers:"Edit / remove",
-      autoHead:"Automatic transcription (offline)",
-      autoHint:"Create a first draft with speech recognition by running <b>transkrybuj.bat</b> (Whisper engine — runs locally, the recording never leaves your computer). Then import the result here and correct it while listening.",
-      importDraft:"📥 Import draft (.txt / .json)",
+      shortcutsHead:"Keyboard shortcuts",
+      shortcutsHint:"Click a key, then press the new combination. Plain letters won't trigger while typing in the editor.",
+      resetShortcuts:"Reset to defaults", pressKey:"press a key…",
+      scPlayPause:"Play / pause", scRewind:"Rewind", scForward:"Forward",
+      scSlower:"Slower", scFaster:"Faster", scTimestamp:"Insert timestamp",
       follow:"Follow the audio", ttFollow:"Automatically scroll so the highlighted line stays visible",
       highlight:"Highlight current line", ttHighlight:"Highlight the line matching the current playback time",
-      editorPh:"Type the content of the recording here.\n\n• Press Enter to start a new line — the current timestamp [HH:MM:SS] is inserted automatically.\n• Click a speaker button (on the left) to start a new labelled utterance.\n• Ctrl+click on a line with a timestamp → the audio jumps to that moment.\n• F8 inserts a timestamp manually at the cursor.\n• During playback the line matching the audio time is highlighted.",
-      kbEsc:"<kbd>Esc</kbd> play/pause", kbF1:"<kbd>F1</kbd> rewind", kbF2:"<kbd>F2</kbd> forward",
-      kbF3F4:"<kbd>F3</kbd>/<kbd>F4</kbd> speed", kbF8:"<kbd>F8</kbd> timestamp", kbCtrl:"<kbd>Ctrl</kbd>+click = jump to time",
-      import:"📥 Import transcript", ttImport:"Load an automatic transcription (.txt / .json)",
+      ttTheme:"Toggle dark / light mode",
+      editorPh:"Type the content of the recording here.\n\n• Press Enter to start a new line — the current timestamp [HH:MM:SS] is inserted automatically.\n• Click a speaker button (on the left) to start a new labelled utterance.\n• Ctrl+click on a line with a timestamp → the audio jumps to that moment.\n• During playback the line matching the audio time is highlighted.",
+      kbEsc:"", kbF1:"", kbF2:"", kbF3F4:"", kbF8:"", kbCtrl:"<kbd>Ctrl</kbd>+click = jump to time",
+      import:"📥 Import transcript", ttImport:"Load an existing transcript (.txt / .json)",
       exportDoc:"⬇︎ Word (.doc)", exportTxt:"⬇︎ Text (.txt)", copy:"📋 Copy", clear:"🗑 Clear",
       noFile:"— no audio loaded —", reloadHint:"(load the file again)",
       saved:"✓ saved", copied:"📋 copied", imported:"📥 imported",
-      startUtterance:"Start utterance",
-      promptSpeakers:"Speaker list (comma-separated):",
+      startUtterance:"Start utterance", promptSpeakers:"Speaker list (comma-separated):",
       errJson:"Could not read the JSON file: ", errEmpty:"The file contains no text to import.",
       confirmImport:"The editor already contains text.\n\nOK = REPLACE the current content with the import.\nCancel = APPEND the import at the end.",
       confirmClear:"Really clear the whole transcript? This cannot be undone.",
@@ -200,28 +208,29 @@
       defaultSpeakers:["Speaker 1","Speaker 2","Speaker 3"]
     },
     pl: {
-      title:"Transkrypcja", appName:"📝 Transkrypcja",
-      player:"Odtwarzacz", loadAudio:"📂 Wczytaj nagranie (.m4a)",
-      ttRewind:"Cofnij (F1)", ttPlay:"Play/Pauza (Esc)", ttForward:"Do przodu (F2)",
-      ttSlower:"Wolniej (F3)", ttFaster:"Szybciej (F4)",
+      title:"Transkrypcja", appName:"📝 Transcription Studio",
+      player:"Odtwarzacz", loadAudio:"📂 Wczytaj nagranie",
+      ttRewind:"Cofnij", ttPlay:"Play/Pauza", ttForward:"Do przodu",
+      ttSlower:"Wolniej", ttFaster:"Szybciej",
       rewindLabel:"Cofanie", autoRewindLabel:"Auto-cofanie po pauzie",
       speakersHead:"Mówcy — kliknij, aby rozpocząć wypowiedź",
       speakersHint:"Skrót: <kbd>Alt</kbd>+<kbd>1..9</kbd>. Możesz edytować listę:",
       addSpeakerPh:"Dodaj mówcę…", add:"Dodaj", ttEditSpeakers:"Edytuj / usuń",
-      autoHead:"Automatyczna transkrypcja (offline)",
-      autoHint:"Wstępny szkic z rozpoznawania mowy tworzysz uruchamiając <b>transkrybuj.bat</b> (silnik Whisper — działa lokalnie, nagranie nie opuszcza komputera). Potem wczytaj wynik tutaj i popraw słuchając nagrania.",
-      importDraft:"📥 Importuj szkic (.txt / .json)",
+      shortcutsHead:"Skróty klawiszowe",
+      shortcutsHint:"Kliknij klawisz, potem naciśnij nową kombinację. Zwykłe litery nie zadziałają podczas pisania w edytorze.",
+      resetShortcuts:"Przywróć domyślne", pressKey:"naciśnij klawisz…",
+      scPlayPause:"Play / pauza", scRewind:"Cofnij", scForward:"Do przodu",
+      scSlower:"Wolniej", scFaster:"Szybciej", scTimestamp:"Wstaw znacznik czasu",
       follow:"Podążaj za nagraniem", ttFollow:"Automatycznie przewijaj edytor tak, aby podświetlona linia była widoczna",
       highlight:"Podświetlaj bieżącą linię", ttHighlight:"Podświetlaj linię odpowiadającą bieżącemu czasowi nagrania",
-      editorPh:"Tu spisuj treść nagrania.\n\n• Wciśnij Enter, aby zacząć nową linię — automatycznie pojawi się bieżący czas nagrania [GG:MM:SS].\n• Kliknij przycisk mówcy (po lewej), aby dodać nową wypowiedź z etykietą.\n• Ctrl+kliknięcie w linii z timestampem → nagranie przeskoczy do tego momentu.\n• F8 wstawia znacznik czasu ręcznie w miejscu kursora.\n• Podczas odtwarzania linia zgodna z czasem nagrania jest podświetlana.",
-      kbEsc:"<kbd>Esc</kbd> play/pauza", kbF1:"<kbd>F1</kbd> cofnij", kbF2:"<kbd>F2</kbd> przewiń",
-      kbF3F4:"<kbd>F3</kbd>/<kbd>F4</kbd> tempo", kbF8:"<kbd>F8</kbd> znacznik czasu", kbCtrl:"<kbd>Ctrl</kbd>+klik = skok do czasu",
-      import:"📥 Importuj auto-transkrypcję", ttImport:"Wczytaj wynik automatycznej transkrypcji (.txt / .json)",
+      ttTheme:"Przełącz tryb nocny / dzienny",
+      editorPh:"Tu spisuj treść nagrania.\n\n• Wciśnij Enter, aby zacząć nową linię — automatycznie pojawi się bieżący czas nagrania [GG:MM:SS].\n• Kliknij przycisk mówcy (po lewej), aby dodać nową wypowiedź z etykietą.\n• Ctrl+kliknięcie w linii z timestampem → nagranie przeskoczy do tego momentu.\n• Podczas odtwarzania linia zgodna z czasem nagrania jest podświetlana.",
+      kbEsc:"", kbF1:"", kbF2:"", kbF3F4:"", kbF8:"", kbCtrl:"<kbd>Ctrl</kbd>+klik = skok do czasu",
+      import:"📥 Importuj transkrypcję", ttImport:"Wczytaj istniejącą transkrypcję (.txt / .json)",
       exportDoc:"⬇︎ Word (.doc)", exportTxt:"⬇︎ Tekst (.txt)", copy:"📋 Kopiuj", clear:"🗑 Wyczyść",
       noFile:"— nie wczytano nagrania —", reloadHint:"(wczytaj plik ponownie)",
       saved:"✓ zapisano", copied:"📋 skopiowano", imported:"📥 zaimportowano",
-      startUtterance:"Rozpocznij wypowiedź",
-      promptSpeakers:"Lista mówców (oddziel przecinkami):",
+      startUtterance:"Rozpocznij wypowiedź", promptSpeakers:"Lista mówców (oddziel przecinkami):",
       errJson:"Nie udało się odczytać pliku JSON: ", errEmpty:"Plik nie zawiera tekstu do zaimportowania.",
       confirmImport:"Edytor zawiera już tekst.\n\nOK = ZASTĄP obecną treść importem.\nAnuluj = DOPISZ import na końcu.",
       confirmClear:"Na pewno wyczyścić całą transkrypcję? Tej operacji nie można cofnąć.",
@@ -236,19 +245,39 @@
   }
   let LANG=detectLang();
   function t(k){ return (I18N[LANG] && I18N[LANG][k]!=null) ? I18N[LANG][k] : (I18N.en[k]!=null ? I18N.en[k] : k); }
+  // footer key labels are built from action names + current bindings
+  function footerLabel(action, key){ return "<kbd>"+key+"</kbd> "+t(SC_I18N[action]).toLowerCase(); }
   function applyLang(){
     document.documentElement.lang=LANG;
     document.title=t("title");
     $("#langSel").value=LANG;
     document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent=t(el.getAttribute("data-i18n")); });
-    document.querySelectorAll("[data-i18n-html]").forEach(el=>{ el.innerHTML=t(el.getAttribute("data-i18n-html")); });
+    document.querySelectorAll("[data-i18n-html]").forEach(el=>{
+      const k=el.getAttribute("data-i18n-html"); const v=t(k);
+      if(v) el.innerHTML=v;
+    });
     document.querySelectorAll("[data-i18n-ph]").forEach(el=>{ el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
     document.querySelectorAll("[data-i18n-title]").forEach(el=>{ el.title=t(el.getAttribute("data-i18n-title")); });
     editor.setAttribute("placeholder", t("editorPh"));
     updateFileLabel();
     renderSpeakers();
+    renderShortcuts();
+    updateFooterHints();
   }
   $("#langSel").addEventListener("change",()=>{ LANG=$("#langSel").value; localStorage.setItem(LS.lang,LANG); applyLang(); });
+
+  /* ---------- theme ---------- */
+  function detectTheme(){
+    const s=localStorage.getItem(LS.theme);
+    if(s==="dark"||s==="light") return s;
+    return (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  }
+  let THEME=detectTheme();
+  function applyTheme(){
+    document.documentElement.setAttribute("data-theme",THEME);
+    $("#themeBtn").textContent = THEME==="dark" ? "☀️" : "🌙";
+  }
+  $("#themeBtn").addEventListener("click",()=>{ THEME = THEME==="dark"?"light":"dark"; localStorage.setItem(LS.theme,THEME); applyTheme(); });
 
   /* ---------- utils ---------- */
   function fmt(sec){
@@ -258,7 +287,7 @@
     const p=n=>String(n).padStart(2,"0");
     return p(h)+":"+p(m)+":"+p(s);
   }
-  function parseTs(str){ // "HH:MM:SS" -> seconds
+  function parseTs(str){
     const m=/(\d{1,2}):(\d{2}):(\d{2})/.exec(str);
     if(!m) return null;
     return (+m[1])*3600+(+m[2])*60+(+m[3]);
@@ -306,9 +335,7 @@
       const bs=+$("#backSec").value||0;
       if(bs>0 && audio.currentTime>bs) audio.currentTime-=bs;
       audio.play();
-    } else {
-      audio.pause();
-    }
+    } else { audio.pause(); }
   }
   playBtn.addEventListener("click",togglePlay);
   audio.addEventListener("play",()=>playBtn.textContent="⏸");
@@ -332,9 +359,7 @@
   const seek=$("#seek"), timeEl=$("#time");
   let seeking=false;
   audio.addEventListener("timeupdate",()=>{
-    if(!seeking && audio.duration){
-      seek.value=Math.round((audio.currentTime/audio.duration)*1000);
-    }
+    if(!seeking && audio.duration){ seek.value=Math.round((audio.currentTime/audio.duration)*1000); }
     timeEl.innerHTML=fmt(audio.currentTime)+' <small>/ '+fmt(audio.duration)+'</small>';
   });
   seek.addEventListener("input",()=>{seeking=true;});
@@ -343,7 +368,7 @@
     seeking=false;
   });
 
-  /* ---------- editor: insert helpers ---------- */
+  /* ---------- editor insert helpers ---------- */
   function insertAtCursor(text){
     const s=editor.selectionStart, e=editor.selectionEnd;
     editor.value=editor.value.slice(0,s)+text+editor.value.slice(e);
@@ -352,25 +377,15 @@
     editor.focus();
     saveText();
   }
-  function atLineStart(){
-    const s=editor.selectionStart;
-    return s===0 || editor.value[s-1]==="\n";
-  }
+  function atLineStart(){ const s=editor.selectionStart; return s===0 || editor.value[s-1]==="\n"; }
   function newSpeakerLine(name){
     let prefix="";
     if(editor.value.length>0 && !atLineStart()) prefix="\n";
     insertAtCursor(prefix+stamp()+name+": ");
   }
-
-  // Enter -> new line with timestamp
   editor.addEventListener("keydown",e=>{
-    if(e.key==="Enter" && !e.shiftKey && !e.ctrlKey){
-      e.preventDefault();
-      insertAtCursor("\n"+stamp());
-    }
+    if(e.key==="Enter" && !e.shiftKey && !e.ctrlKey){ e.preventDefault(); insertAtCursor("\n"+stamp()); }
   });
-
-  // Ctrl+Click on a line -> seek to that line's timestamp
   editor.addEventListener("click",e=>{
     if(!e.ctrlKey || !audio.src) return;
     const val=editor.value, pos=editor.selectionStart;
@@ -380,24 +395,17 @@
     if(ts!==null){ audio.currentTime=ts; if(audio.paused) audio.play(); }
   });
 
-  /* ---------- highlight current line by audio time ---------- */
+  /* ---------- highlight current line ---------- */
   const measure=$("#measure"), band=$("#activeBand");
   const followChk=$("#followChk"), highlightChk=$("#highlightChk");
   function escHtml(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-
   function activeRange(lines){
-    const t2=(audio.currentTime||0)+0.001;
-    let idx=-1;
-    for(let i=0;i<lines.length;i++){
-      const ts=parseTs(lines[i]);
-      if(ts!==null && ts<=t2) idx=i;
-    }
+    const t2=(audio.currentTime||0)+0.001; let idx=-1;
+    for(let i=0;i<lines.length;i++){ const ts=parseTs(lines[i]); if(ts!==null && ts<=t2) idx=i; }
     if(idx<0) return null;
-    let end=idx+1;
-    while(end<lines.length && parseTs(lines[end])===null) end++;
+    let end=idx+1; while(end<lines.length && parseTs(lines[end])===null) end++;
     return [idx,end];
   }
-
   let lastText=null, lastRange="";
   function ensureMeasure(range){
     const rkey=range[0]+"-"+range[1];
@@ -424,19 +432,14 @@
   function follow(){
     if(!followChk.checked || audio.paused) return;
     const blk=measure.querySelector("#activeBlk"); if(!blk) return;
-    const top=blk.offsetTop, h=blk.offsetHeight;
-    const vTop=editor.scrollTop, vH=editor.clientHeight;
-    if(top < vTop+vH*0.12 || top+h > vTop+vH*0.88){
-      editor.scrollTop=Math.max(0, top - vH/2 + h/2);
-    }
+    const top=blk.offsetTop, h=blk.offsetHeight, vTop=editor.scrollTop, vH=editor.clientHeight;
+    if(top < vTop+vH*0.12 || top+h > vTop+vH*0.88){ editor.scrollTop=Math.max(0, top - vH/2 + h/2); }
   }
   function updateHighlight(){
     if(!highlightChk.checked){ band.style.display="none"; return; }
     const range=activeRange(editor.value.split("\n"));
     if(!range){ band.style.display="none"; return; }
-    ensureMeasure(range);
-    follow();
-    positionBand();
+    ensureMeasure(range); follow(); positionBand();
   }
   audio.addEventListener("timeupdate",updateHighlight);
   audio.addEventListener("seeked",updateHighlight);
@@ -473,20 +476,73 @@
     }
   });
 
-  /* ---------- global shortcuts ---------- */
+  /* ---------- configurable keyboard shortcuts ---------- */
+  const SC_ACTIONS=["playPause","rewind","forward","slower","faster","timestamp"];
+  const SC_I18N={playPause:"scPlayPause",rewind:"scRewind",forward:"scForward",slower:"scSlower",faster:"scFaster",timestamp:"scTimestamp"};
+  const SC_DEFAULT={playPause:"Escape",rewind:"F1",forward:"F2",slower:"F3",faster:"F4",timestamp:"F8"};
+  const FOOTER_ACTIONS={kbEsc:"playPause",kbF1:"rewind",kbF2:"forward",kbF8:"timestamp"};
+  let shortcuts=Object.assign({}, SC_DEFAULT, JSON.parse(localStorage.getItem(LS.shortcuts)||"{}"));
+  function saveShortcuts(){ localStorage.setItem(LS.shortcuts, JSON.stringify(shortcuts)); }
+  function comboFromEvent(e){
+    const p=[];
+    if(e.ctrlKey)p.push("Ctrl"); if(e.altKey)p.push("Alt"); if(e.shiftKey)p.push("Shift"); if(e.metaKey)p.push("Meta");
+    let k=e.key; if(k.length===1) k=k.toUpperCase();
+    p.push(k); return p.join("+");
+  }
+  let capturing=null;
+  function renderShortcuts(){
+    const box=$("#shortcutList"); box.innerHTML="";
+    SC_ACTIONS.forEach(a=>{
+      const row=document.createElement("div"); row.className="sc-row";
+      const lab=document.createElement("span"); lab.textContent=t(SC_I18N[a]);
+      const btn=document.createElement("button"); btn.className="sc-key"; btn.dataset.action=a;
+      btn.textContent = capturing===a ? t("pressKey") : shortcuts[a];
+      if(capturing===a) btn.classList.add("capturing");
+      btn.addEventListener("click",()=>{ capturing = (capturing===a? null : a); renderShortcuts(); });
+      row.append(lab,btn); box.appendChild(row);
+    });
+  }
+  $("#resetShortcuts").addEventListener("click",()=>{ shortcuts=Object.assign({},SC_DEFAULT); capturing=null; saveShortcuts(); renderShortcuts(); updateFooterHints(); });
+  function updateFooterHints(){
+    for(const id in FOOTER_ACTIONS){
+      const el=document.querySelector('[data-i18n-html="'+id+'"]');
+      if(el) el.innerHTML=footerLabel(FOOTER_ACTIONS[id], shortcuts[FOOTER_ACTIONS[id]]);
+    }
+    const f34=document.querySelector('[data-i18n-html="kbF3F4"]');
+    if(f34) f34.innerHTML="<kbd>"+shortcuts.slower+"</kbd>/<kbd>"+shortcuts.faster+"</kbd> "+(LANG==="pl"?"tempo":"speed");
+  }
+  function doAction(a){
+    if(a==="playPause") togglePlay();
+    else if(a==="rewind") rew();
+    else if(a==="forward") fwd();
+    else if(a==="slower") setSpeed(settings.speed-0.1);
+    else if(a==="faster") setSpeed(settings.speed+0.1);
+    else if(a==="timestamp"){ editor.focus(); insertAtCursor(stamp()); }
+  }
+
+  /* ---------- global key handling ---------- */
   document.addEventListener("keydown",e=>{
+    if(capturing){
+      if(["Control","Alt","Shift","Meta"].includes(e.key)) return;
+      e.preventDefault();
+      shortcuts[capturing]=comboFromEvent(e);
+      capturing=null; saveShortcuts(); renderShortcuts(); updateFooterHints();
+      return;
+    }
     if(e.altKey && /^[1-9]$/.test(e.key)){
       const idx=+e.key-1;
       if(speakers[idx]){ e.preventDefault(); newSpeakerLine(speakers[idx]); }
       return;
     }
-    switch(e.key){
-      case "Escape": e.preventDefault(); togglePlay(); break;
-      case "F1": e.preventDefault(); rew(); break;
-      case "F2": e.preventDefault(); fwd(); break;
-      case "F3": e.preventDefault(); setSpeed(settings.speed-0.1); break;
-      case "F4": e.preventDefault(); setSpeed(settings.speed+0.1); break;
-      case "F8": e.preventDefault(); editor.focus(); insertAtCursor(stamp()); break;
+    const combo=comboFromEvent(e);
+    let action=null;
+    for(const a of SC_ACTIONS){ if(shortcuts[a]===combo){ action=a; break; } }
+    if(action){
+      const el=document.activeElement;
+      const inField = el && (el.tagName==="INPUT"||el.tagName==="TEXTAREA");
+      const bare = !e.ctrlKey && !e.altKey && !e.metaKey && e.key.length===1;
+      if(inField && bare) return;      // don't hijack typing
+      e.preventDefault(); doAction(action);
     }
   });
 
@@ -495,14 +551,13 @@
   function saveText(){
     localStorage.setItem(LS.text,editor.value);
     const st=$("#saveStatus"); st.textContent=t("saved");
-    clearTimeout(saveTimer);
-    saveTimer=setTimeout(()=>st.textContent="",1500);
+    clearTimeout(saveTimer); saveTimer=setTimeout(()=>st.textContent="",1500);
   }
   editor.addEventListener("input",()=>{ clearTimeout(saveTimer); saveTimer=setTimeout(saveText,600); });
   const savedText=localStorage.getItem(LS.text);
   if(savedText) editor.value=savedText;
 
-  /* ---------- export ---------- */
+  /* ---------- export / import ---------- */
   function download(blob,name){
     const a=document.createElement("a");
     a.href=URL.createObjectURL(blob); a.download=name;
@@ -521,7 +576,6 @@
     catch{ editor.select(); document.execCommand("copy"); flash(t("copied")); }
   });
   function flash(msg){ const st=$("#saveStatus"); st.textContent=msg; setTimeout(()=>st.textContent="",1500); }
-
   $("#exportDoc").addEventListener("click",()=>{
     const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const lines=editor.value.split("\n");
@@ -539,7 +593,6 @@
     download(new Blob(['﻿'+html],{type:"application/msword"}), title+".doc");
   });
 
-  /* ---------- import auto-transcription ---------- */
   function padTs(sec){ return "["+fmt(sec)+"] "; }
   function importText(txt, fileName){
     let result="";
@@ -549,43 +602,30 @@
         const segs=Array.isArray(data)?data:(data.segments||[]);
         result=segs.map(s=>padTs(s.start||0)+String(s.text||"").trim()).join("\n");
       }catch(err){ alert(t("errJson")+err.message); return; }
-    } else {
-      result=txt.replace(/\r\n/g,"\n").trim();
-    }
+    } else { result=txt.replace(/\r\n/g,"\n").trim(); }
     if(!result){ alert(t("errEmpty")); return; }
     if(editor.value.trim()){
       const ans=confirm(t("confirmImport"));
       editor.value = ans ? result : (editor.value.replace(/\s*$/,"")+"\n"+result);
-    } else {
-      editor.value=result;
-    }
-    saveText();
-    flash(t("imported"));
-    editor.focus();
-    updateHighlight();
+    } else { editor.value=result; }
+    saveText(); flash(t("imported")); editor.focus(); updateHighlight();
   }
   const importInput=$("#importInput");
-  function openImport(){ importInput.click(); }
-  $("#importBtn").addEventListener("click",openImport);
-  const importBtn2=$("#importBtn2"); if(importBtn2) importBtn2.addEventListener("click",openImport);
+  $("#importBtn").addEventListener("click",()=>importInput.click());
   importInput.addEventListener("change",e=>{
     const f=e.target.files[0]; if(!f) return;
     const r=new FileReader();
     r.onload=()=>importText(String(r.result||""), f.name);
-    r.readAsText(f,"utf-8");
-    importInput.value="";
+    r.readAsText(f,"utf-8"); importInput.value="";
   });
-
   $("#clearBtn").addEventListener("click",()=>{
     if(confirm(t("confirmClear"))){ editor.value=""; saveText(); updateHighlight(); }
   });
 
-  /* warn before leaving with content */
-  window.addEventListener("beforeunload",e=>{
-    if(editor.value.trim()){ e.preventDefault(); e.returnValue=""; }
-  });
+  window.addEventListener("beforeunload",e=>{ if(editor.value.trim()){ e.preventDefault(); e.returnValue=""; } });
 
   /* ---------- init ---------- */
+  applyTheme();
   applyLang();
   if(savedText) updateHighlight();
 })();

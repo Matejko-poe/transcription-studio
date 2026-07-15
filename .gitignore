@@ -1,21 +1,18 @@
-# --- Secrets / local config (NEVER commit) ---
-azure_config.txt
-slowa_kluczowe.txt
-
-# --- Python virtual environment ---
-.venv/
-__pycache__/
-*.pyc
-
 # --- Case / user data: audio, transcripts, generated documents ---
-# (keep the repo free of any personal or sensitive recordings & transcripts)
+# Keep the repo free of any personal or sensitive recordings & transcripts.
 *.m4a
+*.m4b
 *.mp3
 *.wav
 *.flac
 *.aac
 *.ogg
+*.opus
+*.wma
+*.aiff
+*.amr
 *.mp4
+*.webm
 *.transkrypcja.txt
 *.transkrypcja.json
 *.srt
@@ -23,7 +20,7 @@ __pycache__/
 *.docx
 *.pdf
 
-# --- Editor / OS / tooling noise ---
+# --- OS / editor noise ---
 .claude/
 .vscode/
 .idea/
