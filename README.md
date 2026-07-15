@@ -1,5 +1,10 @@
 # Transcription Studio
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Live app](https://img.shields.io/badge/%E2%96%B6%20Live%20app-GitHub%20Pages-2563eb.svg)](https://matejko-poe.github.io/transcription-studio/)
+
+> **🌐 Try it live (no install) → https://matejko-poe.github.io/transcription-studio/**
+
 A lightweight, **browser-based transcription editor** for turning audio recordings
 into **accurate, timestamped, speaker-labelled transcripts** — built for careful
 manual work (e.g. legal / evidentiary transcription).
@@ -85,6 +90,8 @@ yourself, and preserve the original audio unchanged.
 
 <a name="pl--transcription-studio"></a>
 # Transcription Studio (PL)
+
+> **🌐 Wypróbuj online (bez instalacji) → https://matejko-poe.github.io/transcription-studio/**
 
 Lekki **edytor transkrypcji w przeglądarce** do zamiany nagrań audio na **dokładne,
 opatrzone czasem i mówcami transkrypcje** — z myślą o starannej pracy ręcznej
