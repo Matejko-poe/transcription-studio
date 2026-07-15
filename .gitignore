@@ -1,0 +1,32 @@
+# --- Secrets / local config (NEVER commit) ---
+azure_config.txt
+slowa_kluczowe.txt
+
+# --- Python virtual environment ---
+.venv/
+__pycache__/
+*.pyc
+
+# --- Case / user data: audio, transcripts, generated documents ---
+# (keep the repo free of any personal or sensitive recordings & transcripts)
+*.m4a
+*.mp3
+*.wav
+*.flac
+*.aac
+*.ogg
+*.mp4
+*.transkrypcja.txt
+*.transkrypcja.json
+*.srt
+*.doc
+*.docx
+*.pdf
+
+# --- Editor / OS / tooling noise ---
+.claude/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+node_modules/
