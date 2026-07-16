@@ -5,6 +5,8 @@
 
 > **🌐 Try it live (no install) → https://matejko-poe.github.io/transcription-studio/**
 
+![Transcription Studio — audio player, timestamped editor, speaker labels and customizable shortcuts](docs/screenshot.png)
+
 A lightweight, **browser-based transcription editor** for turning audio recordings
 into **accurate, timestamped, speaker-labelled transcripts** — built for careful
 manual work (e.g. legal / evidentiary transcription).
